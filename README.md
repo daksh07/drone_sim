@@ -110,3 +110,4 @@ and there's real noise in the loop for the first time now.
 | Settles off-target (steady bias)  | Increase rate-loop I slightly                |
 | Twitchy/noisy motor output        | Reduce D (very sensitive to noise)           |
 | Overshoots then oscillates back   | Reduce attitude-loop P (commanding rate too fast for rate loop to track) |
+# drone_sim
