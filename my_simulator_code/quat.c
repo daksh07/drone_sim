@@ -147,7 +147,7 @@ euler_t quat_to_euler(quat_t q) {
   /* Roll (x-axis rotation) */
   double sinr_cosp = 2.0 * (q.w * q.x + q.y * q.z);
   double cosr_cosp = 1.0 - 2.0 * (q.x * q.x + q.y * q.y);
-  e.roll = atan2(sinr_cosp / cosr_cosp);
+  e.roll = atan2(sinr_cosp, cosr_cosp);
 
   /* Pitch (y-axis rotation), clamped for numerical safety */
   double sinp = 2.0 * (q.w * q.y - q.z * q.x);
@@ -200,4 +200,11 @@ quat_t quat_integrate(quat_t q, vec3_t omega_body, double dt) {
   out.z = q.w * dz + q.x * dy - q.y * dx + q.z * dw;
 
   /* Renormalize to prevent floating-point drift */
+  double sqrt_out = sqrt(out.w * out.w + out.x * out.x + out.y * out.y + out.z * out.z);
+  out.w /= sqrt_out;
+  out.x /= sqrt_out;
+  out.y /= sqrt_out;
+  out.z /= sqrt_out;
+
+  return out;
 }
