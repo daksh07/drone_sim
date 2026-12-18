@@ -1,6 +1,6 @@
 #ifndef QUAT_H
 #define QUAT_H
-
+#define PI 3.141593
 /* Conventions (never mix these):
  *  - Hamilton quaternion, storage order w, x, y, z
  *  - World frame NED: x north, y east, z down (gravity is +z)

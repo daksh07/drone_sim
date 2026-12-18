@@ -2,7 +2,7 @@
 #include <math.h>
 
 // Remember quat q = cos Q/2 + sin Q/2 (axis of rotation)
-// if we rotate around z then it is (0i + 0j + 0k)
+// if we rotate around z then it is (0i + 0j + 1k)
 // any orientation in the world frame
 // can be presented as a single rotation of angle Q around certain axis (xi + yj
 // + zk) quat_identity just means no rotation in any axis, so world axis = body
@@ -49,6 +49,8 @@ quat_t quat_normalize(quat_t q) {
   // TODO: guard the zero case, then divide each component by the norm
   double mag_q = quat_norm(q);
 
+  // 0 quat magnitute means there is no rotation hence body axis align with world axis
+  // so we can return identity quaternion
   if (mag_q <= 0) {
     return (quat_t){1, 0, 0, 0};
   }
@@ -60,7 +62,6 @@ quat_t quat_normalize(quat_t q) {
 /* From the concept: w = cos(angle/2), vector part = unit axis * sin(angle/2).
  * Normalize the axis first. Decide what a zero axis returns, as before. */
 quat_t quat_from_axis_angle(vec3_t axis, double angle) {
-  quat_t q;
   double len_vec = sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
 
   /* From the concept: w = cos(angle/2), vector part = unit axis * sin(angle/2).
@@ -76,7 +77,7 @@ quat_t quat_from_axis_angle(vec3_t axis, double angle) {
 
   double inv_mag = 1 / len_vec;
   double vec_mul = sin(angle / 2) * inv_mag;
-  return (quat_t){q.w = cos(angle / 2), axis.x * vec_mul, axis.y * vec_mul,
+  return (quat_t){cos(angle / 2), axis.x * vec_mul, axis.y * vec_mul,
                   axis.z * vec_mul};
 }
 
@@ -101,10 +102,10 @@ vec3_t quat_rotate_vec(quat_t q, vec3_t v) {
  * each component of v. Column j is where body axis j ends up in the world
  * frame. Assumes q is unit length; a drifted q gives a matrix that scales
  * vectors. */
-// So you can rotate a vector using qv'q in the function above, but
+// So you can rotate a vector using qvq* in the function above, but
 // when you have more than 3 vectors to rotate, converting q into dcm
 // and then multiplying vector by dcm save computation cycles for more than 3
-// vectors hence you neec quat_to_dcm, to use the dcm to rotate more than 3
+// vectors hence you need quat_to_dcm, to use the dcm to rotate more than 3
 // vectors
 mat3_t quat_to_dcm(quat_t q) {
   double xx = q.x * q.x, yy = q.y * q.y,
@@ -152,9 +153,9 @@ euler_t quat_to_euler(quat_t q) {
   /* Pitch (y-axis rotation), clamped for numerical safety */
   double sinp = 2.0 * (q.w * q.y - q.z * q.x);
   if (sinp >= 1.0) {
-    e.pitch = M_PI / 2.0;
+    e.pitch = PI / 2.0;
   } else if (sinp <= -1.0) {
-    e.pitch = -M_PI / 2.0;
+    e.pitch = -PI / 2.0;
   } else {
     e.pitch = asin(sinp);
   }
@@ -187,24 +188,17 @@ quat_t quat_integrate(quat_t q, vec3_t omega_body, double dt) {
   }
 
   /* Delt quaternion: dq = [cos(|w|*dt/2), (w/|w|*sin(|w|*dt/2))] */
-  double dw = c;
-  double dx = omega_body.x * k;
-  double dy = omega_body.y * k;
-  double dz = omega_body.z * k;
+  quat_t dq;
+  dq.w = c;
+  dq.x = omega_body.x * k;
+  dq.y = omega_body.y * k;
+  dq.z = omega_body.z * k;
 
   /* Hamilton product: q_new = q * dq (body-frame integration) */
-  quat_t out;
-  out.w = q.w * dw - q.x * dx - q.y * dy - q.z * dz;
-  out.x = q.w * dx + q.x * dw + q.y * dz - q.z * dy;
-  out.y = q.w * dy - q.x * dz + q.y * dw + q.z * dx;
-  out.z = q.w * dz + q.x * dy - q.y * dx + q.z * dw;
+  quat_t out = quat_mul(q, dq);
 
   /* Renormalize to prevent floating-point drift */
-  double sqrt_out = sqrt(out.w * out.w + out.x * out.x + out.y * out.y + out.z * out.z);
-  out.w /= sqrt_out;
-  out.x /= sqrt_out;
-  out.y /= sqrt_out;
-  out.z /= sqrt_out;
+  quat_norm(out);
 
   return out;
 }
