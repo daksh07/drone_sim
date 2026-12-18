@@ -45,7 +45,7 @@ double quat_norm(quat_t q) {
 
 /* Decide what happens when the norm is ~0. Returning identity is common,
  * but write down why you chose it. */
-quat_t quat_normalize(quat_t q) {
+quat_t quat_normalise(quat_t q) {
   // TODO: guard the zero case, then divide each component by the norm
   double mag_q = quat_norm(q);
 
@@ -198,7 +198,7 @@ quat_t quat_integrate(quat_t q, vec3_t omega_body, double dt) {
   quat_t out = quat_mul(q, dq);
 
   /* Renormalize to prevent floating-point drift */
-  quat_norm(out);
+  out = quat_normalise(out);
 
   return out;
 }

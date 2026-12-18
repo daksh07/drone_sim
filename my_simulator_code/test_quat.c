@@ -60,15 +60,15 @@ int main(void) {
           quat_eq(quat_conj(quat_mul(n1, n2)), quat_mul(quat_conj(n2), quat_conj(n1))));
 
     // 5. normalize: unit result, direction kept, and no NaN/inf on a zero quaternion
-    quat_t nn = quat_normalize(n1);
+    quat_t nn = quat_normalise(n1);
     check("normalize(n1) has norm 1", near(quat_norm(nn), 1.0));
     check("normalize keeps direction (n1 == |n1| * normalize(n1))",
           near(nn.w * quat_norm(n1), n1.w) && near(nn.x * quat_norm(n1), n1.x) &&
           near(nn.y * quat_norm(n1), n1.y) && near(nn.z * quat_norm(n1), n1.z));
     quat_t two = { 2.0, 0, 0, 0 };
-    check("normalize((2,0,0,0)) == identity", quat_eq(quat_normalize(two), id));
+    check("normalize((2,0,0,0)) == identity", quat_eq(quat_normalise(two), id));
     quat_t zero = { 0, 0, 0, 0 };
-    quat_t nz = quat_normalize(zero);
+    quat_t nz = quat_normalise(zero);
     check("normalize(zero) is finite (no NaN/inf)",
           isfinite(nz.w) && isfinite(nz.x) && isfinite(nz.y) && isfinite(nz.z));
 

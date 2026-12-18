@@ -24,6 +24,6 @@ quat_t quat_identity(void);                     // w=1, rest 0
 quat_t quat_mul(quat_t a, quat_t b);            // Hamilton product a*b (order matters)
 quat_t quat_conj(quat_t q);                     // negate the vector part
 double quat_norm(quat_t q);                     // sqrt(w^2+x^2+y^2+z^2)
-quat_t quat_normalize(quat_t q);                // divide by norm; guard against zero
+quat_t quat_normalise(quat_t q);                // divide by norm; guard against zero
 
 #endif
